@@ -1,7 +1,7 @@
 package org.bazar.bazarstorage.app.api.files;
 
-import org.bazar.bazarstorage.app.api.files.command.InitiateUploadCommand;
-import org.bazar.bazarstorage.app.api.node.output.InitiateUploadResult;
+import org.bazar.files.sdk.dto.InitiateUploadCommand;
+import org.bazar.files.sdk.dto.InitiateUploadResult;
 
 import java.util.UUID;
 

@@ -6,15 +6,15 @@ import org.bazar.bazarstorage.app.api.auth.Authorize;
 import org.bazar.bazarstorage.app.api.exception.BusinessException;
 import org.bazar.bazarstorage.app.api.exception.ErrorCode;
 import org.bazar.bazarstorage.app.api.files.FilesService;
-import org.bazar.bazarstorage.app.api.files.command.InitiateUploadCommand;
 import org.bazar.bazarstorage.app.api.node.GetUploadUrlInbound;
 import org.bazar.bazarstorage.app.api.node.StorageNodeMapper;
 import org.bazar.bazarstorage.app.api.node.StorageNodeRepository;
 import org.bazar.bazarstorage.app.api.node.commands.GetUploadUrlCommand;
-import org.bazar.bazarstorage.app.api.node.output.InitiateUploadResult;
 import org.bazar.bazarstorage.app.api.node.output.UploadUrlInfo;
 import org.bazar.bazarstorage.app.impl.service.script.UpdateStorageNodeFileUuidTransactionalScript;
 import org.bazar.bazarstorage.domain.storagenode.StorageNode;
+import org.bazar.files.sdk.dto.InitiateUploadCommand;
+import org.bazar.files.sdk.dto.InitiateUploadResult;
 import org.springframework.stereotype.Component;
 
 import java.util.UUID;
