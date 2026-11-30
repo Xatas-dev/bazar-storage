@@ -1,8 +1,6 @@
 package org.bazar.bazarstorage.it.kafka;
 
 import builder.FileUploadResultCommandBuilder;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import org.apache.kafka.clients.consumer.Consumer;
 import org.apache.kafka.clients.producer.Producer;
 import org.bazar.bazarstorage.app.api.node.commands.FileUploadStatus;
 import org.bazar.bazarstorage.domain.storagenode.StorageNode;
@@ -11,18 +9,18 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.kafka.config.KafkaListenerEndpointRegistry;
+import org.springframework.kafka.listener.MessageListenerContainer;
 import org.springframework.kafka.test.EmbeddedKafkaBroker;
-import org.springframework.kafka.test.context.EmbeddedKafka;
+import org.springframework.kafka.test.utils.ContainerTestUtils;
 
 import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
 
 import static org.awaitility.Awaitility.await;
-import static org.bazar.bazarstorage.it.kafka.AbstractKafkaIntegrationTest.FILE_EVENTS_TOPIC;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-@EmbeddedKafka(partitions = 1, topics = {FILE_EVENTS_TOPIC})
 public class FileEventsConsumerTest extends AbstractKafkaIntegrationTest {
     private final static Long BIG_SIZE = 1000000000L;
     private final static String LONG_FILE_NAME = "name1name1name1name1name1name1name1name1name1name1name1name1name1name1name1name1name1name1name1name1.txt";
@@ -30,30 +28,34 @@ public class FileEventsConsumerTest extends AbstractKafkaIntegrationTest {
 
     @Autowired
     private EmbeddedKafkaBroker embeddedKafka;
+    @Autowired
+    private KafkaListenerEndpointRegistry registry;
 
-    private Consumer<String, String> kafkaConsumer;
     private Producer<String, String> kafkaProducer;
 
     @BeforeEach
     void setUp() {
-        kafkaConsumer = getKafkaConsumer(embeddedKafka, FILE_EVENTS_TOPIC);
+        MessageListenerContainer listener = registry.getListenerContainer("fileEventsListener");
+
+        ContainerTestUtils.waitForAssignment(listener, 1);
+
         kafkaProducer = getKafkaProducer(embeddedKafka);
     }
 
     @Test
     @DisplayName("Обработка успешного статуса файла")
-    void handle_successFile() throws JsonProcessingException {
+    void handle_successFile() throws Exception {
         StorageNode storageNode = testDataHelper.createStorageNodeWith(
                 UUID.fromString(FileUploadResultCommandBuilder.DEFAULT_FILE_UUID), StorageNodeUploadStatus.IN_PROGRESS);
 
-        sendMessage(kafkaConsumer, kafkaProducer, FILE_EVENTS_TOPIC, "", FileUploadResultCommandBuilder.buildDefault());
+        sendMessage(kafkaProducer, FILE_EVENTS_TOPIC, "", FileUploadResultCommandBuilder.buildDefault());
 
         await()
                 .atMost(Duration.ofSeconds(10))
                 .pollInterval(Duration.ofMillis(200))
                 .until(() -> {
                     StorageNode storageNodeResult =
-                            storageNodeJpaRepository.findByFileUuid(storageNode.getFileUuid()).get();
+                            storageNodeJpaRepository.findByFileUuid(storageNode.getFileUuid()).orElseThrow();
                     return StorageNodeUploadStatus.UPLOADED == storageNodeResult.getUploadStatus();
                 });
         StorageNode result = storageNodeJpaRepository.findByFileUuid(storageNode.getFileUuid()).orElseThrow();
@@ -63,11 +65,11 @@ public class FileEventsConsumerTest extends AbstractKafkaIntegrationTest {
 
     @Test
     @DisplayName("Обработка файла с ошибочным статусом")
-    void handle_errorFile() throws JsonProcessingException {
+    void handle_errorFile() throws Exception {
         StorageNode storageNode = testDataHelper.createStorageNodeWith(
                 UUID.fromString(FileUploadResultCommandBuilder.DEFAULT_FILE_UUID), StorageNodeUploadStatus.IN_PROGRESS);
 
-        sendMessage(kafkaConsumer, kafkaProducer, FILE_EVENTS_TOPIC, "",
+        sendMessage(kafkaProducer, FILE_EVENTS_TOPIC, "",
                 FileUploadResultCommandBuilder.buildWith(FileUploadStatus.ERROR));
 
         await()
@@ -75,7 +77,7 @@ public class FileEventsConsumerTest extends AbstractKafkaIntegrationTest {
                 .pollInterval(Duration.ofMillis(200))
                 .until(() -> {
                     StorageNode storageNodeResult =
-                            storageNodeJpaRepository.findByFileUuid(storageNode.getFileUuid()).get();
+                            storageNodeJpaRepository.findByFileUuid(storageNode.getFileUuid()).orElseThrow();
                     return StorageNodeUploadStatus.ERROR == storageNodeResult.getUploadStatus();
                 });
         StorageNode result = storageNodeJpaRepository.findByFileUuid(storageNode.getFileUuid()).orElseThrow();
@@ -85,11 +87,11 @@ public class FileEventsConsumerTest extends AbstractKafkaIntegrationTest {
 
     @Test
     @DisplayName("Обработка файла с валидационными ошибками")
-    void handle_validationErrorsFile() throws JsonProcessingException {
+    void handle_validationErrorsFile() throws Exception {
         StorageNode storageNode = testDataHelper.createStorageNodeWith(
                 UUID.fromString(FileUploadResultCommandBuilder.DEFAULT_FILE_UUID), StorageNodeUploadStatus.IN_PROGRESS);
 
-        sendMessage(kafkaConsumer, kafkaProducer, FILE_EVENTS_TOPIC, "",
+        sendMessage(kafkaProducer, FILE_EVENTS_TOPIC, "",
                 FileUploadResultCommandBuilder.buildValidationErrorMessage(List.of("FILE_TOO_LARGE", "FILE_NAME_TOO_LARGE", "random_thing")));
 
         await()
@@ -106,11 +108,11 @@ public class FileEventsConsumerTest extends AbstractKafkaIntegrationTest {
 
     @Test
     @DisplayName("Обработка файла с валидационными ошибками на стороне bazar-storage")
-    void handle_bazarStorageValidationErrors() throws JsonProcessingException {
+    void handle_bazarStorageValidationErrors() throws Exception {
         StorageNode storageNode = testDataHelper.createStorageNodeWith(
                 UUID.fromString(FileUploadResultCommandBuilder.DEFAULT_FILE_UUID), StorageNodeUploadStatus.IN_PROGRESS);
 
-        sendMessage(kafkaConsumer, kafkaProducer, FILE_EVENTS_TOPIC, "",
+        sendMessage(kafkaProducer, FILE_EVENTS_TOPIC, "",
                 FileUploadResultCommandBuilder.buildWith(BIG_SIZE, LONG_FILE_NAME, INVALID_CONTENT_TYPE));
 
         await()

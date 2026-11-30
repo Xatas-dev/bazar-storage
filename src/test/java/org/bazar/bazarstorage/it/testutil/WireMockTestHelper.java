@@ -18,7 +18,7 @@ import static org.bazar.bazarstorage.it.testutil.TestDataTransformUtil.readFileW
 
 @Component
 public class WireMockTestHelper {
-    private static final String GET_USERS_BAZAR_PERSONA = "/users";
+    private static final String GET_USERS_BAZAR_PERSONA = "/v2/users";
     private static final String INITIATE_UPLOAD_BAZAR_FILES = "/api/v1/files/initiate-upload";
     private static final String INITIATE_DOWNLOAD_BAZAR_FILES = "/api/v1/files/%s/initiate-download";
     private static final String DELETE_FILE_BY_FILE_UUID_BAZAR_FILES = "/api/v1/files/%s";

@@ -12,7 +12,8 @@ spring:
         jwt:
           issuer-uri: http://realms/test
   kafka:
-    bootstrap-servers: localhost:9092
+    security:
+      protocol: PLAINTEXT
 
 service:
   bazar-files:

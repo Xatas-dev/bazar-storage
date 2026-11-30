@@ -10,12 +10,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.kafka.test.context.EmbeddedKafka;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Testcontainers;
+
+import static org.bazar.bazarstorage.it.kafka.AbstractKafkaIntegrationTest.FILE_EVENTS_TOPIC;
 
 @Testcontainers
 @SpringBootTest(
@@ -24,9 +27,12 @@ import org.testcontainers.junit.jupiter.Testcontainers;
         }
 )
 @ActiveProfiles("test")
+@EmbeddedKafka(partitions = 1, topics = {FILE_EVENTS_TOPIC})
 @AutoConfigureMockMvc(printOnlyOnFailure = false)
 @Import({TestSecurityConfig.class, WireMockConfig.class})
 public abstract class AbstractIntegrationTest {
+    protected final static String FILE_EVENTS_TOPIC = "file.events";
+
     @Autowired
     protected WireMockTestHelper wireMockTestHelper;
     @Autowired
