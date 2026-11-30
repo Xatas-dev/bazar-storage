@@ -1,13 +1,11 @@
 package org.bazar.bazarstorage.app.api.node;
 
-import org.bazar.bazarstorage.app.api.files.command.InitiateUploadCommand;
 import org.bazar.bazarstorage.app.api.node.commands.CreateNodeCommand;
 import org.bazar.bazarstorage.app.api.node.commands.FileUploadResultCommand;
 import org.bazar.bazarstorage.app.api.node.output.AuthorInfo;
 import org.bazar.bazarstorage.app.api.node.output.AuthorStatus;
 import org.bazar.bazarstorage.app.api.node.output.DownloadUrlInfo;
 import org.bazar.bazarstorage.app.api.node.output.FileStatusInfo;
-import org.bazar.bazarstorage.app.api.node.output.InitiateUploadResult;
 import org.bazar.bazarstorage.app.api.node.output.NodeErrorInfo;
 import org.bazar.bazarstorage.app.api.node.output.NodeInfo;
 import org.bazar.bazarstorage.app.api.node.output.NodeInfoPage;
@@ -19,6 +17,8 @@ import org.bazar.bazarstorage.domain.storagenode.StorageNodeError;
 import org.bazar.bazarstorage.domain.storagenode.StorageNodeType;
 import org.bazar.bazarstorage.domain.storagenode.StorageNodeUploadStatus;
 import org.bazar.bazarstorage.domain.user.User;
+import org.bazar.files.sdk.dto.InitiateUploadCommand;
+import org.bazar.files.sdk.dto.InitiateUploadResult;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
@@ -85,6 +85,8 @@ public abstract class StorageNodeMapper {
     public abstract StorageNodeError toStorageNodeError(FileUploadResultCommand.Error error);
 
     @Mapping(target = "fileName", source = "nodeName")
+    @Mapping(target = "domain", constant = "STORAGE")
+    @Mapping(target = "accessType", constant = "PRIVATE")
     public abstract InitiateUploadCommand toInitiateUploadCommand(StorageNode storageNode);
 
     public abstract UploadUrlInfo toUploadUrlInfo(InitiateUploadResult initiateUploadResult);

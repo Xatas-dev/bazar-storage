@@ -17,7 +17,11 @@ spring:
 
 service:
   bazar-files:
-    url: http://localhost:${service.bazar-files.port}/api
+    base-url: http://localhost:${service.bazar-files.port}/api
+    connect-timeout: 2s
+    read-timeout: 5s
+    max-attempts: 3
+    retry-initial-backoff: 500ms
     port: 8081
   bazar-persona:
     url: http://localhost:${service.bazar-persona.port}

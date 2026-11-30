@@ -25,12 +25,22 @@ repositories {
     mavenCentral()
     mavenLocal()
     maven {
+        name = "bazar-authorization-sdk"
         url = uri("https://maven.pkg.github.com/Xatas-dev/bazar-authorization-sdk")
-        credentials {
-            password = System.getenv("GITHUB_TOKEN")
-                ?: project.findProperty("gpr.token") as String?
-            username = System.getenv("GITHUB_ACTOR")
-                ?: project.findProperty("gpr.user") as String?
+    }
+    maven {
+        name = "bazar-files-sdk"
+        url = uri("https://maven.pkg.github.com/Xatas-dev/bazar-files-sdk")
+    }
+
+    all {
+        if (this is MavenArtifactRepository && url.toString().contains("maven.pkg.github.com")) {
+            credentials {
+                password = System.getenv("GITHUB_TOKEN")
+                    ?: project.findProperty("gpr.token") as String?
+                username = System.getenv("GITHUB_ACTOR")
+                    ?: project.findProperty("gpr.user") as String?
+            }
         }
     }
 }
@@ -87,6 +97,7 @@ dependencies {
 
     //Other
     implementation("org.mapstruct:mapstruct:1.6.3")
+    implementation("org.bazar:bazar-files-sdk:1.0.0")
     annotationProcessor("org.mapstruct:mapstruct-processor:1.6.3")
     developmentOnly("org.springframework.boot:spring-boot-devtools")
     implementation("org.apache.tika:tika-core:3.2.3")

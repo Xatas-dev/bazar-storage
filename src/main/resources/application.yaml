@@ -36,7 +36,11 @@ kafka:
 
 service:
   bazar-files:
-    url: ${INTEGRATION_REST_BAZAR_FILES_API_URL}
+    base-url: ${INTEGRATION_REST_BAZAR_FILES_API_URL}
+    connect-timeout: ${INTEGRATION_REST_BAZAR_FILES_CONNECTION_TIMEOUT}
+    read-timeout: ${INTEGRATION_REST_BAZAR_FILES_READ_TIMEOUT}
+    max-attempts: ${INTEGRATION_REST_BAZAR_FILES_MAX_ATTEMPTS}
+    retry-initial-backoff: ${INTEGRATION_REST_BAZAR_FILES_RETRY_INITIAL_BACKOFF}
   bazar-persona:
     url: ${INTEGRATION_REST_BAZAR_PERSONA_API_URL}
   authorization:

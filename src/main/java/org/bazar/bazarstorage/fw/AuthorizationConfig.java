@@ -6,7 +6,6 @@ import org.bazar.bazarstorage.fw.properties.AuthorizationConfigProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-
 @Configuration
 @RequiredArgsConstructor
 public class AuthorizationConfig {
